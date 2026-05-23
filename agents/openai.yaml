@@ -1,0 +1,7 @@
+interface:
+  display_name: "MathType TeX DOCX"
+  short_description: "Write MathType-ready TeX in Word documents"
+  default_prompt: "Use $mathtype_TeX_docx to edit this .docx and keep formulas as MathType-ready TeX."
+
+policy:
+  allow_implicit_invocation: true
