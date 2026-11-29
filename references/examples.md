@@ -1,29 +1,25 @@
 # Examples
 
-These examples are generic and not tied to any specific document domain.
+## Editable MathType (OLE)
 
-## Inline math
+> Deliver a Word note with an editable MathType formula, and add a numbered matrix.
 
-Use inline TeX for short expressions inside a sentence:
+Stage the inline formula `$x_t=\frac{a}{b}$` inside a sentence. Stage the matrix `\[A=\left[\begin{array}{cc}2&1\\1&3\end{array}\right]\]` on a standalone paragraph. Choose both spans in the [manifest](ole_workflow.md#manifest). Use `number: "(1)"` for a static right-hand display number. Verify the saved objects and render the result before delivery.
 
-`The value of $x_t$ changes over time.`
+## Mixed document
 
-## Display math
+> Add a MathType formula to paragraph 4. Leave the other equations unchanged.
 
-Use display TeX for standalone equations:
+Stage and list only the new target. Existing OLE, other literal TeX, and Word equations are outside scope. Even when the document mixes formats, never run the two-way toggle on the entire document.
 
-```
-\[
-y = a x + b
-\]
-```
+## Literal TeX
 
-## Mixed prose and math
+> Keep the equations as TeX so I can convert them in MathType later.
 
-Keep prose outside the delimiters:
+Write `$a x+b$` inside prose or `\[y=a x+b\]` on its own paragraph. Do not invoke Word COM or the OLE conversion script. Report the formulas as literal TeX.
 
-`The coefficient $a$ controls the slope, while $b$ is the intercept.`
+## Native Word equations
 
-## Existing TeX
+> Use Word's built-in equation editor.
 
-If the source already contains `\(...\)`, convert it to `$...$` unless the user asks for a different style.
+Use the normal Word equation workflow. Do not switch to MathType or TeX as the delivered format.
