@@ -1,60 +1,24 @@
 ---
 name: mathtype_TeX_docx
-description: "Use this skill when editing or creating .docx files that should contain MathType-ready TeX for later conversion. Use it for Word documents where formulas must remain as TeX text, especially inline $...$ and display \\[...\\] forms, and when the user wants Codex to write or preserve equations in a format that MathType can convert directly. This skill depends on the docx skill for all Word file creation, editing, inspection, and packaging."
+description: "Create or edit Word (.docx) formulas as editable MathType OLE objects, preserve existing MathType objects, or keep MathType-ready TeX text when requested. Use for MathType requirements, not generic Word equation requests."
 ---
 
-# MathType TeX DOCX
+# MathType for Word
 
-## Scope
+## Select the deliverable
 
-Use this skill only for Word documents that need TeX-formatted formulas intended for MathType conversion.
+- **MathType OLE**: default when the user asks for MathType equations or directly invokes this skill for a new Word document without specifying a format. Deliver embedded, editable `Equation.DSMT4` objects.
+- **TeX text**: when the user asks to keep TeX or convert it later. Use `$...$` for inline math and `\[...\]` for standalone math; see [TeX rules](references/conversion_rules.md).
+- **Existing documents**: follow the explicit request first. Otherwise retain the format at the edited location and preserve all out-of-scope formulas. Do not normalize the entire document.
+- **Native Word equations**: use the Word workflow for explicit OMML requests; do not convert them to MathType.
 
-Always use the `docx` skill first for any .docx read, edit, or create task. This skill only controls how mathematical content is written inside the document.
+Use the available Word document workflow (such as the `docx` skill) for composition, styles, surrounding edits, and visual review.
 
-See `references/conversion_rules.md` for the core TeX conversion rules and `references/examples.md` for generic patterns.
+## MathType OLE workflow
 
-## Core workflow
+1. Read [OLE workflow](references/ole_workflow.md) for the environment, commands, manifest and troubleshooting. Run the desktop preflight before assuming you can produce OLE.
+2. Stage MathType-compatible TeX only at the locations the user wants converted and make the manifest. Preserve the original file and include every target. Keep numbering and explanations outside the TeX.
+3. Run `scripts/convert_mathtype.py`. It uses the initialized MathType `MTCommand_TeXToggle` command on the exact TeX spans. Do not select the whole document for the two-way toggle or call private plug-in functions.
+4. Deliver only after the script reports each intended target as converted and read back from the saved file. Review the rendered content, baseline, sizing and numbering, especially matrices and multi-line equations. Word-native math, pictures and literal TeX do not satisfy an OLE request.
 
-1. Read the document structure with `docx`.
-2. Keep formulas as TeX text inside the .docx, not as native Word equations unless the user explicitly asks for that.
-3. Write inline formulas as `$...$`.
-4. Write display formulas as `\[...\]`.
-5. Preserve surrounding prose, numbering, and paragraph style from the source document.
-6. Keep formula explanations immediately after the formula block when the document already uses that pattern.
-
-## Writing rules
-
-- Use plain TeX syntax that MathType can recognize.
-- Do not wrap inline formulas in `\(...\)` by default.
-- Do not add extra delimiters around an already complete TeX expression.
-- Keep display formulas on their own lines.
-- Keep variable explanations as normal prose, not as part of the formula itself.
-- Do not rewrite formulas into prose if the user wants TeX preserved.
-
-## Preferred TeX forms
-
-- Inline: `$...$`
-- Display: `\[...]`
-
-## When editing existing documents
-
-- Replace any inline `\(...\)` with `$...$` unless the user requests a different convention.
-- Keep display equations as `\[` and `\]`.
-- Avoid introducing extra blank paragraphs around formulas unless the document style already uses them.
-- Preserve fonts, spacing, and section order from the existing Word file.
-
-## Conversion hints
-
-- If a formula is meant to be converted by MathType, keep it as literal TeX text in the Word document.
-- If a paragraph mixes prose and math, isolate only the mathematical spans with TeX delimiters.
-- Do not convert TeX into image, MathML, or native equation objects unless the user explicitly asks for that.
-
-## When to be strict
-
-Use the most constrained approach when:
-
-- the user wants a Word document prepared for MathType conversion;
-- the document already contains many formulas;
-- the document is a patent disclosure, paper draft, or technical report where formula consistency matters.
-
-If the user asks for native Word equations instead of TeX, follow that request explicitly and do not preserve TeX by default.
+If OLE conversion is blocked, report the specific missing capability or failed target. Offer to continue on a supported desktop or deliver TeX only with the user's agreement. See [examples](references/examples.md) for mode selection.
